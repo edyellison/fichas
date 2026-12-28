@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"><title>Fichas</title><meta name="theme-color" content="#1f2a44"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Fichas"><link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0BAMAAADP4xsBAAAAFVBMVEX////P1d/wiksfOpMrKysfKkQiIiJR9Pb1AAAA/klEQVR42u3asQ3CMBCF4QsKPWzADlkghQegyQoMxQppMoCLLJAVsogjRIWQgCA/RZYN+l1ZLj5dTufnJlVnqdbOoKGhoaGhoaGhoUuk65XzXjA6qeqglNdL9CB9+iDQQetqYPhelk9YtU/YkDH+ynzr4em5nx+bpYiLbmbmPpwtI6EKDQ2dPZ78T1a9sm4zEwINHbcuNCRRPDURR1NxVb9X1ExMCDQ0GUKGQEOTIWQINDQZQoYwfNDQZAgTAg1NhhSQIVeGDxoaOi+915CqkIacJeSg0FJHjtor0239heP/5rrd+nxnqVr736WVqlY64rTaasfwQUNDQ0NDQ98Br8gmjPN0mpoAAAAASUVORK5CYII="><link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADABAMAAACg8nE0AAAAFVBMVEX////P1d/wiksfOpMrKysfKkQiIiJR9Pb1AAABE0lEQVR42u3asQ2CQBQG4NNg7wju4AIUDmDDCg7lCjYMYOECrMAiGGNhYyGEFzmD+l2nJvfxno//KFhUKe9aJgAAAAAAAAAAAAB4rKL3l1Non9U+WkFs/9TVQaCLtqKb259ch3eqv35Mr+fsFZyzt+gSutEGG7t5+tB+Liqu88qilFLavbzOi/MAAAD8zoNX7xmlRWPWrTWmAEBO4KBFP5am21HfNTOu4MW1bRtTBAAIO2FnigAAYSfsTBEAIItkEQAAEHbCDgAACLsPh93RmAIAAMB4YB/eaZ25gkWwgtVEBfRXUE1TwMCRWcVevf3L+yD+AluRu4IyCJRTPGMNAUX5fgHDjS52xhQAAAAAAABgqnUH3EgppAq16fgAAAAASUVORK5CYII="><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --azul:#1a73e8; --borda:#dadce0; --verde:#188038; --verm:#c5221f; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { margin:0; height:100%; background:#e8eaed; font-family:Roboto, Arial, sans-serif; color:#202124; overscroll-behavior:none; }
+  #topo { position:sticky; top:0; z-index:10; background:#1f2a44; color:#fff; padding:calc(8px + env(safe-area-inset-top)) 10px 8px; box-shadow:0 2px 6px rgba(0,0,0,.25); }
+  #topo .l1 { display:flex; gap:8px; align-items:center; }
+  #busca { flex:1; font-size:16px; padding:9px 12px; border-radius:20px; border:none; outline:none; min-width:0; }
+  #limpar { background:none; border:none; color:#fff; font-size:22px; padding:0 4px; }
+  #topo .l2 { display:flex; gap:6px; margin-top:7px; align-items:center; font-size:12px; overflow-x:auto; white-space:nowrap; }
+  .chip { border:1px solid rgba(255,255,255,.5); color:#fff; background:none; border-radius:14px; padding:4px 10px; font-size:12px; }
+  .chip.on { background:#fff; color:#1f2a44; font-weight:bold; }
+  #cont { margin-left:auto; opacity:.85; padding-left:6px; }
+  #tela, #recarregar { margin-left:8px; font-size:14px; padding:2px 9px; }
+  #sug { position:absolute; left:8px; right:8px; top:52px; background:#fff; color:#202124; border-radius:10px; box-shadow:0 6px 18px rgba(0,0,0,.3); max-height:60vh; overflow:auto; }
+  #sug div { padding:10px 12px; border-bottom:1px solid #eee; font-size:14px; }
+  #sug div small { display:block; color:#5f6368; font-size:12px; margin-top:2px; }
+  #palco { position:relative; display:flex; justify-content:center; padding:26px 0 4px; touch-action:pan-y; user-select:none; }
+  #escala { transform-origin:top center; }
+  .flip { width:97mm; height:136mm; perspective:1600px; position:relative; }
+  .flip .lados { width:100%; height:100%; position:relative; transform-style:preserve-3d; transition:transform .55s ease; }
+  .flip.virada .lados { transform:rotateY(180deg); }
+  .flip .lado { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+  .flip .lado.tras { transform:rotateY(180deg); }
+  .pilha:before { content:''; position:absolute; inset:0; transform:translate(5px,5px) rotate(1.2deg); background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.25); border-radius:2px; }
+  .selos { position:absolute; right:3mm; top:-5.5mm; z-index:3; display:flex; gap:1.5mm; }
+  .selo { display:inline-block; background:var(--verde); color:#fff; font:bold 3.2mm Arial, sans-serif; padding:1.2mm 2.4mm; border-radius:4mm; box-shadow:0 1px 4px rgba(0,0,0,.3); white-space:nowrap; }
+  .vireAnc { position:relative; height:0; }
+  .vire { position:absolute; right:0; top:1.2mm; z-index:3; background:#e8710a; color:#fff; font:bold 3.1mm Arial, sans-serif; letter-spacing:.2mm; padding:.9mm 2.2mm; border-radius:2mm 2mm 0 2mm; box-shadow:0 1px 5px rgba(0,0,0,.35); animation:pulsa 1.6s ease-in-out infinite; }
+  @keyframes pulsa { 0%,100% { transform:scale(1) } 50% { transform:scale(1.06) } }
+  .selo.v { background:#5f6368; }
+  .anim-e { animation:entraE .25s ease; } .anim-d { animation:entraD .25s ease; }
+  @keyframes entraE { from { transform:translateX(-40px); opacity:.2 } to { transform:none; opacity:1 } }
+  @keyframes entraD { from { transform:translateX(40px); opacity:.2 } to { transform:none; opacity:1 } }
+  #info { margin-top:16px; text-align:center; font-size:13px; color:#3c4043; padding:2px 12px; }
+  #info b.r { color:var(--verm); } #info b.ok { color:var(--verde); }
+  #nav { position:fixed; left:0; right:0; bottom:0; display:flex; gap:8px; padding:10px 10px calc(10px + env(safe-area-inset-bottom)); background:#fff; box-shadow:0 -2px 8px rgba(0,0,0,.15); }
+  #nav button { flex:1; font-size:16px; padding:11px 6px; border-radius:10px; border:1px solid var(--borda); background:#fff; }
+  #nav #virar { background:var(--azul); color:#fff; border-color:var(--azul); font-weight:bold; }
+  #nav #virar:disabled { background:#f1f3f4; color:#9aa0a6; border-color:var(--borda); }
+  #vazio { text-align:center; padding:40px 20px; color:#5f6368; }
+  .rodape { height:80px; }
+  /* ----- cartão (mesmo desenho da ficha do app) ----- */
+  .cartao { width:97mm; height:136mm; background:#fff; color:#222; font-family:Calibri, Carlito, Arial, sans-serif; position:relative; padding:4mm 5mm 3mm; box-shadow:0 2px 10px rgba(0,0,0,.25); overflow:hidden; border-radius:2px; }
+  .cartao .pen { color:#1f3a93; font-family:'Segoe Print','Kalam','Comic Sans MS','Bradley Hand',sans-serif; font-size:3.5mm; }
+  .cartao .cod { position:absolute; left:6mm; top:1.5mm; font-size:3.3mm; }
+  .cLogo { display:flex; align-items:center; gap:1.8mm; margin:3mm 0 2mm; }
+  .cLogo .tag2 { background:#2b2b2b; color:#fff; font-weight:900; font-size:3.9mm; padding:1.2mm 1.8mm; transform:rotate(-5deg); letter-spacing:.2mm; font-family:'Arial Black', Arial, sans-serif; }
+  .cLogo .marca { font-size:7.9mm; font-family:'Poppins','Century Gothic','Trebuchet MS',Arial,sans-serif; color:#333; letter-spacing:-.2mm; line-height:1; white-space:nowrap; }
+  .cLogo .marca i { font-style:normal; background:#f08a4b; padding:0 .4mm; }
+  .cLogo .sacola { width:4.6mm; height:5.8mm; background:#f08a4b; border-radius:.6mm; position:relative; margin-left:.5mm; flex:none; }
+  .cLogo .sacola:before { content:''; position:absolute; left:1.1mm; top:-1.6mm; width:2mm; height:2mm; border:.4mm solid #555; border-bottom:none; border-radius:1.2mm 1.2mm 0 0; }
+  .cLin { display:flex; align-items:flex-end; gap:1mm; font-size:3.5mm; height:5.4mm; }
+  .cLin span.l { white-space:nowrap; }
+  .cLin .v { flex:1; border-bottom:.25mm solid #333; min-width:6mm; padding-left:1.5mm; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; height:4.9mm; line-height:4.9mm; }
+  .cLin .v.c { text-align:center; padding-left:0; }
+  .cTab { width:100%; border-collapse:collapse; margin-top:2mm; table-layout:fixed; }
+  .cTab th { font-size:3.5mm; font-weight:bold; text-align:center; border:.35mm solid #222; height:5mm; padding:0; }
+  .cTab td { border:.35mm solid #222; height:4.7mm; padding:0 .6mm; text-align:center; white-space:nowrap; overflow:hidden; line-height:1; }
+  .cTab .meio { border-right:.8mm solid #222; }
+  .cTab td.pq { font-size:2.9mm; }
+  .cRod { text-align:center; margin-top:1.6mm; }
+  .cRod .tel { font-weight:bold; font-size:4.2mm; } .cRod .tel i { font-style:italic; }
+  .cRod .av { font-style:italic; font-size:3mm; margin-top:.5mm; }
+  .cFrase { text-align:center; font-family:Arial, sans-serif; font-size:5mm; line-height:1.2; margin:9mm 2mm 1mm; color:#333; }
+  .cVerso .cTab td { height:5.4mm; }
+  .cAvisoEnd { text-align:center; font-weight:bold; font-size:3.6mm; margin-top:1.5mm; }
+  .cPix { border:.5mm solid #222; text-align:center; font-size:3.7mm; padding:1mm; margin-top:1mm; line-height:1.35; }
+  .quitado { position:absolute; left:50%; top:52%; transform:translate(-50%,-50%) rotate(-18deg); border:1.2mm solid rgba(24,128,56,.75); color:rgba(24,128,56,.8); font:900 11mm Arial, sans-serif; padding:1mm 4mm; border-radius:3mm; pointer-events:none; }
+</style></head>
+<body>
+<div id="topo">
+  <div class="l1"><input id="busca" type="search" placeholder="Buscar cliente, apelido, item, rua…" autocomplete="off"><button id="limpar" aria-label="Limpar">×</button></div>
+  <div class="l2">
+    <button class="chip on" data-f="aberto">Com saldo</button><button class="chip" data-f="todos">Todos</button>
+    <button class="chip on" data-o="ult">Último pgto</button><button class="chip" data-o="nome">A–Z</button>
+    <span id="cont"></span><button id="recarregar" class="chip" aria-label="Atualizar dados">⟳</button><button id="tela" class="chip" aria-label="Tela cheia">⛶</button>
+  </div>
+  <div id="sug" hidden></div>
+</div>
+<div id="palco"><div id="escala"></div></div>
+<div id="info"></div>
+<div class="rodape"></div>
+<div id="nav"><button id="ant">◀ Anterior</button><button id="virar">Virar</button><button id="prox">Próxima ▶</button></div>
+<script type="text/plain" id="principal">
+var DADOS = window.DADOS_APP;
+var TXT = {
+  contato: 'ALAN <i>(84) 9 9423 5941</i>',
+  aviso: '*Atrasando 2 pagamentos, o objeto será tomado',
+  frase: '“Nada antes. Nada depois. TUDO no tempo de Deus”',
+  avisoEnd: '⚠️ Favor, avisar mudança de endereço ⚠️',
+  pix: 'Pix CPF: 083.322.624-02 &nbsp;Pix Celular: 84994235941<br>Titular: Alan Alves Mendes'
+};
+var LF = 11, LV = 12, CAP_F = 2 * LF, CAP = CAP_F + 2 * LV;
+function $(i) { return document.getElementById(i); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function sa(s) { return String(s || '').normalize('NFD').replace(new RegExp('[' + String.fromCharCode(768) + '-' + String.fromCharCode(879) + ']', 'g'), '').toLowerCase(); }
+function vF(x) { if (x == null || x === '') return ''; var r = Math.round(x * 100) / 100; return r.toLocaleString('pt-BR', Number.isInteger(r) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function moeda(x) { return 'R$ ' + (Math.round((x || 0) * 100) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function iso2br(s) { return s ? s.slice(8, 10) + '/' + s.slice(5, 7) + '/' + s.slice(2, 4) : '—'; }
+
+var TODAS = (DADOS && DADOS.fichas) || [], LISTA = [], pos = 0, filtro = 'aberto', ordem = 'ult', virada = false;
+TODAS.forEach(function (f) { f.busca = sa([f.nome, f.obs, f.end, f.item, f.cod, f.cartao, f.cob].join(' ')); });
+
+function tabela(L, ini, porLado) {
+  var h = '<table class="cTab"><thead><tr><th>Data</th><th>Pagto.</th><th class="meio">Resta</th><th>Data</th><th>Pagto.</th><th>Resta</th></tr></thead><tbody>';
+  for (var i = 0; i < porLado; i++) {
+    h += '<tr>';
+    [ini + i, ini + porLado + i].forEach(function (k, lado) {
+      var l = L[k], pg = '', cls = '';
+      if (l) { pg = l[3] === 'd' ? 'desc. ' + vF(-l[1]) : l[3] === 'a' ? 'acr. ' + vF(-l[1]) : vF(l[1]); if (l[3]) cls = ' pq'; }
+      h += '<td class="pen">' + (l ? esc(l[0]) : '') + '</td><td class="pen' + cls + '">' + pg + '</td><td class="pen' + (lado === 0 ? ' meio' : '') + '">' + (l ? vF(l[2]) : '') + '</td>';
+    });
+    h += '</tr>';
+  }
+  return h + '</tbody></table>';
+}
+function frente(f, L, vire) {
+  var parc = f.parc && f.vparc ? vF(f.parc) + 'x ' + vF(f.vparc) : '';
+  return '<div class="cartao">' + (f.cartao ? '<div class="cod pen">' + esc(f.cartao) + '</div>' : '') +
+    '<div class="cLogo"><span class="tag2">CREDIÁRIO</span><span class="marca">compra <i>c</i>erta</span><span class="sacola"></span></div>' +
+    '<div class="cLin"><span class="l">Nome</span><span class="v pen">' + esc(f.nome) + '</span></div>' +
+    '<div class="cLin"><span class="l">Rua</span><span class="v pen">' + esc(f.end) + '</span><span class="l">Nº</span><span class="v pen" style="flex:0 0 14mm"></span></div>' +
+    '<div class="cLin"><span class="l">Bairro</span><span class="v pen"></span><span class="l">Cidade</span><span class="v pen" style="flex:0 0 26mm"></span></div>' +
+    '<div class="cLin"><span class="l">Referência</span><span class="v pen">' + esc(f.obs) + '</span><span class="l">Apelido</span><span class="v pen" style="flex:0 0 20mm"></span></div>' +
+    '<div class="cLin"><span class="l">Valor da compra (R$)</span><span class="v pen">' + vF(f.total) + '</span></div>' +
+    '<div class="cLin"><span class="l">Item (s)</span><span class="v pen">' + esc(f.item) + '</span><span class="l">R$</span><span class="v pen" style="flex:0 0 19mm">' + parc + '</span></div>' +
+    '<div class="cLin"><span class="v c pen">' + (f.venda ? f.venda[0] : '') + '</span><span class="l">de</span><span class="v c pen">' + (f.venda ? f.venda[1] : '') + '</span><span class="l">de</span><span class="v c pen">' + (f.venda ? f.venda[2] : '') + '</span></div>' +
+    tabela(L, 0, LF) +
+    (vire ? '<div class="vireAnc"><div class="vire">VIRE ↪</div></div>' : '') +
+    '<div class="cRod"><div class="tel">' + TXT.contato + '</div><div class="av">' + TXT.aviso + '</div></div>' +
+    '<div class="cLin" style="margin-top:.8mm"><span class="l">Dia</span><span class="v pen">' + esc(f.dia) + '</span><span class="l">Vend.</span><span class="v pen">' + esc(f.cob) + '</span></div>' +
+    (f.resta <= 0.004 ? '<div class="quitado">QUITADO</div>' : '') + '</div>';
+}
+function verso(f, L) {
+  return '<div class="cartao cVerso"><div class="cFrase">' + TXT.frase + '</div>' + tabela(L, CAP_F, LV) +
+    '<div class="cAvisoEnd">' + TXT.avisoEnd + '</div><div class="cPix">' + TXT.pix + '</div>' +
+    (f.resta <= 0.004 ? '<div class="quitado">QUITADO</div>' : '') + '</div>';
+}
+function ajustarEscala() {
+  var e = $('escala'), larg = 97 * 96 / 25.4, alt = 136 * 96 / 25.4;
+  var disp = Math.min(window.innerWidth - 12, (window.innerHeight - 215) * larg / alt);
+  var s = Math.min(1.6, Math.max(.5, disp / larg));
+  e.style.transform = 'scale(' + s + ')';
+  $('palco').style.height = (alt * s + 32) + 'px';
+}
+function desenhar(dir) {
+  var f = LISTA[pos], e = $('escala');
+  $('cont').textContent = LISTA.length ? (pos + 1) + ' / ' + LISTA.length : '0';
+  if (!f) { e.innerHTML = '<div id="vazio">' + (DADOS && DADOS.erro ? 'Erro: ' + esc(DADOS.erro) : 'Nenhuma ficha encontrada.') + '</div>'; $('info').textContent = ''; $('virar').disabled = true; return; }
+  var L = f.l.length > CAP ? f.l.slice(f.l.length - CAP) : f.l;
+  var usaVerso = L.length > CAP_F;
+  virada = false;
+  if (usaVerso) {
+    e.innerHTML = '<div class="flip pilha" id="flip"><div class="lados">' +
+      '<div class="lado"><div class="selos"><span class="selo">✓ FRENTE COMPLETA</span><span class="selo v">↺ ver o verso</span></div>' + frente(f, L, true) + '</div>' +
+      '<div class="lado tras"><div class="selos"><span class="selo v">↺ ver a frente</span></div>' + verso(f, L) + '</div></div></div>';
+    $('flip').onclick = virar;
+  } else {
+    e.innerHTML = '<div class="flip">' + frente(f, L) + '</div>';
+  }
+  if (dir) { e.firstChild.classList.add(dir > 0 ? 'anim-d' : 'anim-e'); }
+  $('virar').disabled = !usaVerso;
+  $('virar').textContent = usaVerso ? 'Ver verso' : 'Só frente';
+  var avisos = [];
+  if (f.semData) avisos.push(f.semData + ' pgto(s) sem data');
+  if (f.l.length > CAP) avisos.push('mostrando os ' + CAP + ' últimos de ' + f.l.length);
+  $('info').innerHTML = '<b>' + esc(f.nome) + '</b> · Resta <b class="' + (f.resta > 0.004 ? 'r' : 'ok') + '">' + moeda(f.resta) + '</b> · último pgto ' + iso2br(f.ult) +
+    (avisos.length ? '<br><small>' + esc(avisos.join(' · ')) + '</small>' : '');
+}
+function virar() {
+  var fl = $('flip'); if (!fl || !fl.classList.contains('pilha')) return;
+  virada = !virada; fl.classList.toggle('virada', virada);
+  $('virar').textContent = virada ? 'Ver frente' : 'Ver verso';
+}
+function filtrar(manter) {
+  var q = sa($('busca').value).trim().split(/\s+/).filter(String), atual = LISTA[pos];
+  LISTA = TODAS.filter(function (f) {
+    if (filtro === 'aberto' && !(f.resta > 0.004)) return false;
+    return q.every(function (p) { return f.busca.indexOf(p) >= 0; });
+  });
+  LISTA.sort(ordem === 'nome' ? function (a, b) { return a.nome.localeCompare(b.nome); } : function (a, b) { return (b.ult || '').localeCompare(a.ult || '') || a.nome.localeCompare(b.nome); });
+  pos = manter && atual ? Math.max(0, LISTA.indexOf(atual)) : 0;
+  desenhar();
+  mostrarSug(q.length ? LISTA : []);
+}
+function mostrarSug(r) {
+  var s = $('sug');
+  if (!r.length || document.activeElement !== $('busca')) { s.hidden = true; return; }
+  s.innerHTML = r.slice(0, 30).map(function (f, i) { return '<div data-i="' + i + '"><b>' + esc(f.nome) + '</b>' + (f.obs ? ' · ' + esc(f.obs) : '') + '<small>' + esc(f.item) + ' · resta ' + moeda(f.resta) + '</small></div>'; }).join('');
+  s.hidden = false;
+}
+$('sug').addEventListener('click', function (e) { var d = e.target.closest('div[data-i]'); if (!d) return; pos = +d.dataset.i; $('sug').hidden = true; $('busca').blur(); desenhar(); });
+$('busca').addEventListener('input', function () { filtrar(); });
+$('busca').addEventListener('focus', function () { if ($('busca').value) mostrarSug(LISTA); });
+$('busca').addEventListener('keydown', function (e) { if (e.key === 'Enter') { $('sug').hidden = true; $('busca').blur(); } });
+$('busca').addEventListener('blur', function () { setTimeout(function () { $('sug').hidden = true; }, 200); });
+$('limpar').onclick = function () { $('busca').value = ''; filtrar(); };
+document.querySelectorAll('.chip').forEach(function (b) {
+  b.onclick = function () {
+    if (b.dataset.f) { filtro = b.dataset.f; document.querySelectorAll('.chip[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); }); }
+    if (b.dataset.o) { ordem = b.dataset.o; document.querySelectorAll('.chip[data-o]').forEach(function (x) { x.classList.toggle('on', x === b); }); }
+    filtrar(true);
+  };
+});
+function ir(d) { if (!LISTA.length) return; var n = pos + d; if (n < 0 || n >= LISTA.length) return; pos = n; desenhar(d); }
+$('ant').onclick = function () { ir(-1); };
+$('prox').onclick = function () { ir(1); };
+$('virar').onclick = virar;
+var tx = null, ty = null;
+$('palco').addEventListener('touchstart', function (e) { var t = e.touches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+$('palco').addEventListener('touchend', function (e) {
+  if (tx == null) return; var t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty; tx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) ir(dx < 0 ? 1 : -1);
+}, { passive: true });
+document.addEventListener('keydown', function (e) {
+  if (document.activeElement === $('busca')) return;
+  if (e.key === 'ArrowRight') ir(1); else if (e.key === 'ArrowLeft') ir(-1); else if (e.key === ' ') { e.preventDefault(); virar(); }
+});
+window.addEventListener('resize', ajustarEscala);
+// tela cheia: entra no primeiro toque (o navegador exige um toque) e pelo botão ⛶
+function emTelaCheia() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function telaCheia(on) {
+  var d = document.documentElement;
+  try {
+    if (on && !emTelaCheia()) { var r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (r && r.catch) r.catch(function () {}); }
+    else if (!on && emTelaCheia()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+  } catch (err) {}
+}
+var jaPediuTela = false;
+document.addEventListener('click', function (e) { if (jaPediuTela || e.target.id === 'tela') return; jaPediuTela = true; telaCheia(true); }, true);
+$('tela').onclick = function () { jaPediuTela = true; telaCheia(!emTelaCheia()); };
+if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled) || navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches)) { $('tela').hidden = true; jaPediuTela = true; }
+ajustarEscala(); filtrar();
+document.getElementById('ger').textContent = DADOS && DADOS.gerado ? 'Dados de ' + DADOS.gerado + (DADOS.offline ? ' · SEM CONEXÃO, mostrando a última cópia' : ' · toque em ⟳ para atualizar') : '';
+$('recarregar').onclick = function () { location.reload(); };
+</script>
+<div style="text-align:center;font-size:11px;color:#80868b;padding:4px 0 90px" id="ger"></div>
+
+
+<div id="carga" style="position:fixed;inset:0;z-index:50;background:#e8eaed;display:flex;align-items:center;justify-content:center;padding:24px;font-family:Roboto,Arial,sans-serif;color:#3c4043;text-align:center">Carregando fichas…</div>
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbwxu2iQgXu767HcAw9RO59TfC-ybThULTDxOwLD7HoKh6tG3kyOL2nwiL11kMKeoKMD/exec';
+  var carga = document.getElementById('carga');
+  function ler(n) { try { return localStorage.getItem(n); } catch (e) { return null; } }
+  function gravar(n, v) { try { if (v == null) localStorage.removeItem(n); else localStorage.setItem(n, v); } catch (e) {} }
+  function chaveDaUrl(t) { var m = String(t || '').match(/[#?&]k=([A-Za-z0-9_-]+)/); return m ? m[1] : (/^[A-Za-z0-9_-]{16,}$/.test(String(t || '').trim()) ? String(t).trim() : null); }
+  function iniciar(d) {
+    window.DADOS_APP = d;
+    var s = document.createElement('script');
+    s.text = document.getElementById('principal').textContent;
+    document.body.appendChild(s);
+    carga.remove();
+  }
+  function pedirChave(msg) {
+    carga.innerHTML = '<div style="max-width:360px;width:100%"><b style="font-size:18px">Fichas do Crediário</b>' +
+      '<p style="font-size:14px">' + (msg || 'Cole aqui o link de acesso que você recebeu.') + '</p>' +
+      '<input id="kIn" style="width:100%;font-size:16px;padding:10px;border-radius:8px;border:1px solid #bbb" placeholder="link ou chave">' +
+      '<button id="kOk" style="margin-top:10px;width:100%;font-size:16px;padding:11px;border-radius:8px;border:0;background:#1a73e8;color:#fff;font-weight:bold">Entrar</button></div>';
+    document.getElementById('kOk').onclick = function () {
+      var k = chaveDaUrl(document.getElementById('kIn').value);
+      if (!k) { pedirChave('Não reconheci a chave. Cole o link completo.'); return; }
+      gravar('fichasK', k); carregar(k);
+    };
+  }
+  function carregar(k) {
+    carga.textContent = 'Carregando fichas…';
+    fetch(API + '?formato=json&k=' + encodeURIComponent(k), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.erro === 'Acesso negado') { gravar('fichasK', null); gravar('fichasCache', null); pedirChave('Esse acesso não vale mais. Peça o link novo.'); return; }
+        if (d && d.fichas) gravar('fichasCache', JSON.stringify(d));
+        iniciar(d);
+      })
+      .catch(function () {
+        var c = ler('fichasCache');
+        if (c) { var d = JSON.parse(c); d.offline = true; iniciar(d); }
+        else carga.innerHTML = 'Sem conexão para buscar as fichas.<br><br><button onclick="location.reload()" style="font-size:16px;padding:10px 18px;border-radius:8px;border:0;background:#1a73e8;color:#fff">Tentar de novo</button>';
+      });
+  }
+  var k = chaveDaUrl(location.hash) || chaveDaUrl(location.search) || ler('fichasK');
+  if (k) { gravar('fichasK', k); carregar(k); } else pedirChave();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+})();
+</script>
+</body></html>
